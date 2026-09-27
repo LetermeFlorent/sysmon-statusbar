@@ -1,6 +1,6 @@
 const m = require('./metrics');
 
-const LABELS = { cpu: 'CPU', gpu: 'GPU', disk: 'DISK', ram: 'RAM', swap: 'SWAP' };
+const LABELS = { cpu: 'CPU', gpu: 'GPU', disk: 'DISK', ram: 'RAM', swap: 'SWAP', pwr: 'PWR', bat: 'BAT' };
 
 function shortDiskName(name) {
   const mm = /^\d+\s+(.+)$/.exec(String(name || ''));
@@ -57,7 +57,7 @@ function visibleDisks(conf, snap) {
   return all.filter(function (n) { return conf.diskDevices.indexOf(n) >= 0; });
 }
 
-function groupKeys(conf, snap) {
+function groupKeys(conf, snap, found) {
   const keys = [];
   if (conf.show.cpu) keys.push.apply(keys, deviceKeys('cpu', conf.cpuDevices || [], knownCores()));
   if (conf.show.gpu) keys.push.apply(keys, deviceKeys('gpu', conf.gpuDevices || [], knownGpus(snap)));
@@ -67,6 +67,8 @@ function groupKeys(conf, snap) {
   }
   if (conf.show.ram) keys.push('ram');
   if (conf.show.swap) keys.push('swap');
+  if (conf.show.power && found && found.power) keys.push('pwr');
+  if (conf.show.battery && found && found.battery) keys.push('bat');
   return keys;
 }
 

@@ -1,6 +1,6 @@
 # System Monitor Status Bar
 
-Is it your build, or is it your machine? CPU, GPU, disk, system memory and swap as real coloured progress bars in the VS Code status bar, on whichever side you want them.
+Is it your build, or is it your machine? CPU, GPU, disk, system memory, swap, power draw and battery as real coloured progress bars in the VS Code status bar, on whichever side you want them.
 
 ![CPU, GPU, disk and memory in the VS Code status bar](https://raw.githubusercontent.com/LetermeFlorent/sysmon-statusbar/master/media/statusbar.png)
 
@@ -10,11 +10,13 @@ Something is slow, and you have no idea which resource ran out. Alt-tabbing to T
 
 ## What you get
 
-CPU, GPU, memory, swap and one group per disk, always visible, updating on their own:
+CPU, GPU, memory, swap, power draw, battery and one group per disk, always visible, updating on their own:
 
 ```
-CPU ▓▓░░░ 34%   GPU ░░░░░ 12%   C: ▓▓░░░ 43%   D: ░░░░░ 8%   RAM ▓▓░░░ 12.35 / 31.74 GB   SWAP ▓░░░░ 1.20 / 8.00 GB
+CPU ▓▓░░░ 34%   GPU ░░░░░ 12%   C: ▓▓░░░ 43%   D: ░░░░░ 8%   RAM ▓▓░░░ 12.35 / 31.74 GB   SWAP ▓░░░░ 1.20 / 8.00 GB   PWR ▓░░░░ 40 W   BAT ▓▓▓▓░ 81%
 ```
+
+The last two only appear where they can be measured: PWR on Linux, BAT on a machine that has a battery.
 
 Every disk gets its own group, labelled with its own name: volume letters on
 Windows, the device name on Linux (`sda`, `nvme0n1`). Which ones appear is up
@@ -56,6 +58,12 @@ On macOS, GPU comes from `ioreg`, reading the `PerformanceStatistics` dictionary
 On Windows and macOS, free memory is what Node's `os.freemem()` reports. On Linux the extension reads `MemAvailable` from `/proc/meminfo` instead, because `os.freemem()` returns `MemFree`, which leaves out the page cache the kernel hands back on demand and makes a healthy machine look nearly full.
 
 Swap comes from `/proc/meminfo` on Linux and from `sysctl -n vm.swapusage` on macOS. On Windows the usage percentage is one more counter in the `typeperf` process already running, `\Paging File(_Total)\% Usage`, and the allocated size is read once from `Win32_PageFileUsage` when the extension starts. On a French Windows `typeperf` only accepts the counter as `\Fichier d’échange(_Total)\Pourcentage d’utilisation`, typographic apostrophes included, so both spellings are passed. A machine with no paging file or no swap shows the group greyed out with `aucune` or `off`.
+
+### Power and battery
+
+PWR adds up what the processor and the graphics card draw, in watts. It is not the whole machine at the wall: screen, motherboard, disks and fans have no sensor a program can read, and the tooltip says so. The processor figure comes from the RAPL energy counter under `/sys/class/powercap`, a running total in microjoules, so like CPU it needs two ticks before showing a number. AMD and Intel graphics cards report their draw directly through `hwmon` (`power1_average`). The bar is full at `sysmon.powerMaxWatts`, 270 W by default, which is a 182 W graphics card plus a desktop processor at its peak; the power supply rating is a fair value to put there instead. Windows and macOS expose no such counter without administrator rights or a kernel driver, so the group stays hidden there, as it does on a Linux box where neither sensor exists. An NVIDIA card is not counted yet.
+
+BAT shows the remaining charge with an icon for the direction of the current: a bolt while charging, a down arrow on battery, a plug when it sits full on the charger. Its colour runs the other way from the other groups, red when the charge is low. Linux reads `/sys/class/power_supply`, skipping the batteries of mice and headsets; macOS asks `pmset -g batt` every 30 seconds; Windows asks `Win32_Battery` once a minute, through the same kind of short PowerShell call the paging file size uses, since a battery moves slowly. A desktop has no battery and never shows the group.
 
 ### Why the Windows GPU probe streams instead of querying per tick
 
@@ -101,6 +109,9 @@ No telemetry, no analytics, no network access of any kind. The extension reads t
 | `sysmon.showDisk` | `true` | Show the disk groups, one per physical device |
 | `sysmon.showRam` | `true` | Show the RAM group |
 | `sysmon.showSwap` | `true` | Show the SWAP group: paging file on Windows, swap on Linux and macOS |
+| `sysmon.showPower` | `true` | Show the PWR group, processor and graphics card power in watts. Linux only, hidden when no sensor is found |
+| `sysmon.showBattery` | `true` | Show the BAT group, remaining charge with a charging or discharging icon. Hidden without a battery |
+| `sysmon.powerMaxWatts` | `270` | Power that fills the PWR bar, in watts (clamped to 10-5000) |
 | `sysmon.ramValue` | `"used"` | What the RAM group shows: `used` for used against total, `free` for free memory alone (`19.39 GB free`) |
 | `sysmon.diskDevices` | `[]` | Disks to display, by name (`"0 C:"` on Windows, `"sda"` on Linux). Empty means every disk seen, so one plugged in later still shows up. Easiest to set through the `System Monitor: Choose the disks shown` command rather than typed by hand |
 | `sysmon.cpuDevices` | `[]` | CPU groups to display: `"all"` for the average, then logical core numbers (`"0"`, `"1"`). Empty means the average alone |

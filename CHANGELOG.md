@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+Two new groups. PWR shows the power drawn by the processor and the graphics
+card, in watts, from the RAPL energy counter and the card's `hwmon` sensor on
+Linux; the bar fills at `sysmon.powerMaxWatts`, 270 W by default. BAT shows the
+remaining battery charge with a bolt while charging, a down arrow on battery
+and a plug when full, on Linux, macOS and Windows. Each group hides itself on a
+machine that cannot measure it, so a desktop never shows BAT and Windows never
+shows PWR.
+
 ## 0.9.1
 
 Over Remote SSH, WSL or a dev container, the bars showed the local machine

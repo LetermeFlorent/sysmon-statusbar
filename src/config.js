@@ -1,7 +1,7 @@
 const vscode = require('vscode');
 const m = require('./metrics');
 
-const GROUPS = ['cpu', 'gpu', 'disk', 'ram', 'swap'];
+const GROUPS = ['cpu', 'gpu', 'disk', 'ram', 'swap', 'power', 'battery'];
 
 function cfg() { return vscode.workspace.getConfiguration('sysmon'); }
 
@@ -22,6 +22,7 @@ function readCfg() {
     cpuDevices: c.get('cpuDevices') || [],
     gpuDevices: c.get('gpuDevices') || [],
     ramValue: c.get('ramValue') === 'free' ? 'free' : 'used',
+    powerMaxWatts: m.clampInt(c.get('powerMaxWatts'), 10, 5000),
     refreshSeconds: m.clampInt(c.get('refreshSeconds'), 1, 60),
     alignment: c.get('alignment') === 'right' ? 'right' : 'left',
     tooltipMs: Math.max(1, Number(c.get('tooltipSeconds')) || 5) * 1000,

@@ -2,7 +2,7 @@
 	"name": "sysmon-statusbar",
 	"displayName": "%displayName%",
 	"description": "%description%",
-	"version": "0.9.1",
+	"version": "0.10.0",
 	"publisher": "letermeflorent",
 	"license": "MIT",
 	"icon": "icon.png",
@@ -21,6 +21,8 @@
 		"memory",
 		"ram",
 		"swap",
+		"power",
+		"battery",
 		"monitor",
 		"system monitor",
 		"resource monitor",
@@ -134,6 +136,23 @@
 					"type": "boolean",
 					"default": true,
 					"description": "%config.showSwap%"
+				},
+				"sysmon.showPower": {
+					"type": "boolean",
+					"default": true,
+					"description": "%config.showPower%"
+				},
+				"sysmon.showBattery": {
+					"type": "boolean",
+					"default": true,
+					"description": "%config.showBattery%"
+				},
+				"sysmon.powerMaxWatts": {
+					"type": "number",
+					"default": 270,
+					"minimum": 10,
+					"maximum": 5000,
+					"description": "%config.powerMaxWatts%"
 				},
 				"sysmon.ramValue": {
 					"type": "string",

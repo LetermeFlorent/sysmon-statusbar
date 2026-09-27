@@ -6,10 +6,13 @@ const host = require('./probe-host');
 const bar = require('./statusbar');
 const { tipsFor } = require('./tooltips');
 const { MemoryReader } = require('./memory/reader');
+const { PowerReader } = require('./power/reader');
+const pw = require('./power/display');
 
 const GRAY = '#8a8a8a';
 
 const memory = new MemoryReader();
+const power = new PowerReader();
 let prevCpu = null;
 let prevCores = null;
 let lastTips = 0;
@@ -75,7 +78,9 @@ function render() {
   const conf = readCfg();
   const now = Date.now();
   const snap = host.pumpProbe(now);
-  bar.syncGroups(conf, g.groupKeys(conf, snap));
+  const pwr = conf.show.power ? power.readPower() : null;
+  const bat = conf.show.battery ? power.readBattery() : null;
+  bar.syncGroups(conf, g.groupKeys(conf, snap, { power: !!pwr, battery: !!bat }));
   const { cpuPct, cores } = sampleCpu(conf);
   const fresh = !!(snap && snap.ts && now - snap.ts <= staleMs(conf.refreshSeconds));
   const stale = !fresh || snap.state === 'missing' || snap.state === 'error';
@@ -95,18 +100,26 @@ function render() {
       drawMemory(key, mem.ram, conf, false);
     } else if (key === 'swap') {
       drawMemory(key, mem.swap, conf, host.IS_WINDOWS && stale);
+    } else if (key === 'pwr') {
+      pw.drawPower(pwr, conf);
+    } else if (key === 'bat') {
+      pw.drawBattery(bat, conf);
     }
   }
 
   if (now - lastTips < conf.tooltipMs) return;
   lastTips = now;
-  bar.applyTooltips(tipsFor(keys, { cpuPct, cores, snap, mem }));
+  const tips = tipsFor(keys, { cpuPct, cores, snap, mem });
+  if (pwr) tips.pwr = pw.powerTip(pwr, conf);
+  if (bat) tips.bat = pw.batteryTip(bat);
+  bar.applyTooltips(tips);
 }
 
 function resetRender() {
   prevCpu = null;
   prevCores = null;
   lastTips = 0;
+  power.reset();
 }
 
 module.exports = { render, resetRender, memory };
