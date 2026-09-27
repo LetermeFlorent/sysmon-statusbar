@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1
+
+Over Remote SSH, WSL or a dev container, the bars showed the local machine
+instead of the one the window is connected to. The extension now runs on the
+remote side when there is one, and still runs locally otherwise. It has to be
+installed once on each remote host, from the "Install in SSH" button of the
+extensions view.
+
 ## 0.9.0
 
 Swap gets its own group, and memory can be read as free instead of used. The
